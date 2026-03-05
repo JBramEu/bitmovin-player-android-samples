@@ -25,6 +25,8 @@ import com.bitmovin.player.api.network.HttpResponse
 import com.bitmovin.player.api.network.NetworkConfig
 import com.bitmovin.player.api.network.PreprocessHttpResponseCallback
 import com.bitmovin.player.api.source.SourceConfig
+import com.bitmovin.player.api.ui.PlayerViewConfig
+import com.bitmovin.player.api.ui.UiConfig
 import com.bitmovin.player.samples.ads.bitmovin.databinding.ActivityMainBinding
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.Executors
@@ -111,7 +113,11 @@ class MainActivity : AppCompatActivity() {
         )
 
         // Create a new PlayerConfig containing the advertising config. Ads in the AdvertisingConfig will be scheduled automatically.
-        val playerConfig = PlayerConfig(advertisingConfig = advertisingConfig, networkConfig = networkConfig, playbackConfig = PlaybackConfig(isAutoplayEnabled = true))
+        val playerConfig = PlayerConfig(
+            advertisingConfig = advertisingConfig,
+            networkConfig = networkConfig,
+            playbackConfig = PlaybackConfig(isAutoplayEnabled = true)
+        )
 
         // Create new Player with our PlayerConfig
         val analyticsKey = "{ANALYTICS_LICENSE_KEY}"
@@ -120,7 +126,22 @@ class MainActivity : AppCompatActivity() {
             playerConfig,
             AnalyticsPlayerConfig.Enabled(AnalyticsConfig(analyticsKey)),
         )
-        playerView = PlayerView(this, player).apply {
+
+        val USE_UI_WITH_ADDITIONAL_CONSOLE_LOGS = false
+
+        val viewConfig = if(USE_UI_WITH_ADDITIONAL_CONSOLE_LOGS) {
+            PlayerViewConfig(
+                uiConfig = UiConfig.WebUi(
+                    jsLocation = "https://orfondevtest02.orf.at/bmuiv4-switchui/js/bitmovinplayer-ui.js",
+                    cssLocation = "https://orfondevtest02.orf.at/bmuiv4-switchui/css/bitmovinplayer-ui.css"
+                )
+            )
+        }
+        else {
+            PlayerViewConfig()
+        }
+
+        playerView = PlayerView(this, player, viewConfig).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.MATCH_PARENT
