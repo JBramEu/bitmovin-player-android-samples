@@ -127,7 +127,7 @@ class MainActivity : AppCompatActivity() {
             AnalyticsPlayerConfig.Enabled(AnalyticsConfig(analyticsKey)),
         )
 
-        val USE_UI_WITH_ADDITIONAL_CONSOLE_LOGS = false
+        val USE_UI_WITH_ADDITIONAL_CONSOLE_LOGS = true
 
         val viewConfig = if(USE_UI_WITH_ADDITIONAL_CONSOLE_LOGS) {
             PlayerViewConfig(
