@@ -104,7 +104,7 @@ class MainActivity : AppCompatActivity() {
                 val future = CompletableFuture<HttpResponse>()
                 executor.schedule({
                     future.complete(response)
-                }, 3, TimeUnit.SECONDS)
+                }, 1, TimeUnit.SECONDS)
 
                 future
             }
