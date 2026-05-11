@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Bitmovin Sample BasicDRMPlaybackKotlin</string>
+    <string name="next_playlist_item">Next Playlist Item</string>
 </resources>
