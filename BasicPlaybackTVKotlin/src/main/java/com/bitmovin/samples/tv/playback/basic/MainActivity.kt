@@ -11,8 +11,11 @@ import com.bitmovin.player.api.PlaybackConfig
 import com.bitmovin.player.api.Player
 import com.bitmovin.player.api.PlayerConfig
 import com.bitmovin.player.api.analytics.AnalyticsPlayerConfig
+import com.bitmovin.player.api.drm.WidevineConfig
+import com.bitmovin.player.api.playlist.PlaylistConfig
+import com.bitmovin.player.api.playlist.PlaylistOptions
+import com.bitmovin.player.api.source.Source
 import com.bitmovin.player.api.source.SourceConfig
-import com.bitmovin.player.api.source.SourceType
 import com.bitmovin.player.api.ui.PlayerViewConfig
 import com.bitmovin.player.api.ui.UiConfig.WebUi
 import com.bitmovin.player.samples.tv.playback.basic.R
@@ -41,7 +44,11 @@ class MainActivity : AppCompatActivity() {
         player = Player(
             this,
             PlayerConfig(
-                playbackConfig = PlaybackConfig(isAutoplayEnabled = true)
+                playbackConfig = PlaybackConfig(
+                    isAutoplayEnabled = true,
+                    // Enable tunneled playback. Without it, everything works as expected
+                    isTunneledPlaybackEnabled = true,
+                )
             ),
             AnalyticsPlayerConfig.Enabled(AnalyticsConfig(analyticsKey)),
         )
@@ -60,10 +67,26 @@ class MainActivity : AppCompatActivity() {
         playerView.keepScreenOn = true
         binding.playerRootLayout.addView(playerView, 0)
 
-        // Create a new SourceConfig. In this case we are loading a DASH source.
-        val sourceURL = "https://cdn.bitmovin.com/content/assets/MI201109210084/mpds/f08e80da-bf1d-4e3d-8899-f0f6155f6efa.mpd"
+        // Create new source configs
+        val clearSourceConfig = SourceConfig.fromUrl("https://cdn.bitmovin.com/content/assets/sintel/sintel.mpd")
+        val drmSourceConfig = SourceConfig.fromUrl("https://cdn.bitmovin.com/content/assets/art-of-motion_drm/mpds/11331.mpd")
 
-        player.load(SourceConfig(sourceURL, SourceType.Dash))
+        // Attach DRM handling to the source config
+        drmSourceConfig.drmConfig = WidevineConfig("https://cwip-shaka-proxy.appspot.com/no_auth")
+
+        val playlistConfig = PlaylistConfig(
+            sources = listOf(
+                Source(clearSourceConfig),
+                // During this transition we get a stuck image (last frame of previous video)
+                // Reproducible in an Android 12 TV Emulator (1080p) instance
+                Source(drmSourceConfig),
+                Source(clearSourceConfig),
+            ),
+            options = PlaylistOptions(),
+        )
+
+        // Load the playlist
+        player.load(playlistConfig)
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
